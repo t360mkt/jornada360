@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Jornada 360</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,700;12..96,800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#080810;--s1:#0f0f1a;--s2:#14141f;--s3:#1a1a28;--s4:#20202f;
+  --b1:rgba(255,255,255,0.06);--b2:rgba(255,255,255,0.11);
+  --t1:#eeeef8;--t2:#9090b0;--t3:#505068;
+  --accent:#5b8ff9;--accent-d:#3366dd;
+  --green:#26d98a;--amber:#f6a324;--red:#f05252;
+  --r:14px;--r-sm:9px;--r-xs:5px;
+  --nav-h:54px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{font-family:'Bricolage Grotesque',sans-serif;background:var(--bg);color:var(--t1);min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;
+  background-image:linear-gradient(rgba(255,255,255,0.016) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.016) 1px,transparent 1px);
+  background-size:48px 48px;pointer-events:none;z-index:0}
+.orb{position:fixed;border-radius:50%;filter:blur(120px);pointer-events:none;z-index:0;opacity:.13}
+.orb1{width:500px;height:500px;background:#2b4bdf;top:-180px;left:-100px}
+.orb2{width:420px;height:420px;background:#26d98a;bottom:-140px;right:-100px}
+
+/* ═══════════════════════════════════════
+   NAVBAR
+═══════════════════════════════════════ */
+.navbar{
+  position:fixed;top:0;left:0;right:0;z-index:200;
+  height:var(--nav-h);
+  background:rgba(8,8,16,0.85);
+  backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--b1);
+  display:flex;align-items:center;
+  padding:0 1.25rem;
+  gap:12px;
+}
+.nav-brand{display:flex;align-items:center;gap:8px;flex:1}
+.nav-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px var(--accent);flex-shrink:0}
+.nav-title{font-family:'Bricolage Grotesque',sans-serif;font-size:14px;font-weight:800;color:var(--t1);letter-spacing:.02em}
+.nav-title span{color:var(--accent)}
+
+.nav-status{display:flex;align-items:center;gap:7px}
+.nav-status-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;transition:background .3s}
+.nav-status-dot.online{background:var(--green);box-shadow:0 0 6px var(--green)}
+.nav-status-dot.offline{background:var(--t3)}
+.nav-status-label{font-size:11px;color:var(--t3);font-family:'DM Mono',monospace;display:none}
+@media(min-width:420px){.nav-status-label{display:block}}
+
+.nav-btn{
+  height:32px;padding:0 14px;
+  border-radius:var(--r-xs);
+  border:1px solid var(--b2);
+  background:var(--s2);
+  color:var(--t2);
+  font-family:'Bricolage Grotesque',sans-serif;
+  font-size:12px;font-weight:600;
+  cursor:pointer;transition:all .15s;
+  display:flex;align-items:center;gap:6px;
+  white-space:nowrap;flex-shrink:0;
+}
+.nav-btn:hover{background:var(--s3);color:var(--t1)}
+.nav-btn.login{border-color:rgba(91,143,249,0.35);color:var(--accent);background:rgba(91,143,249,0.08)}
+.nav-btn.login:hover{background:rgba(91,143,249,0.16)}
+.nav-btn.logout{border-color:rgba(240,82,82,0.3);color:var(--red);background:rgba(240,82,82,0.06)}
+.nav-btn.logout:hover{background:rgba(240,82,82,0.14)}
+
+/* read-only banner */
+.readonly-bar{
+  position:fixed;top:var(--nav-h);left:0;right:0;z-index:190;
+  background:rgba(246,163,36,0.08);
+  border-bottom:1px solid rgba(246,163,36,0.2);
+  padding:7px 1.25rem;
+  display:flex;align-items:center;gap:8px;
+  font-size:11px;color:var(--amber);
+  font-family:'DM Mono',monospace;
+  letter-spacing:.04em;
+  transition:opacity .3s;
+}
+.readonly-bar.hidden{display:none}
+.readonly-bar svg{flex-shrink:0}
+
+/* ═══════════════════════════════════════
+   LAYOUT
+═══════════════════════════════════════ */
+.wrap{position:relative;z-index:1;max-width:1280px;margin:0 auto;padding:1rem 1rem 5rem;margin-top:var(--nav-h)}
+.has-bar .wrap{margin-top:calc(var(--nav-h) + 34px)}
+@media(min-width:600px){.wrap{padding:1.5rem 1.5rem 6rem}}
+
+/* ── HEADER ── */
+.hdr{margin-bottom:1.75rem}
+.badge{display:inline-flex;align-items:center;gap:6px;background:rgba(91,143,249,0.1);border:1px solid rgba(91,143,249,0.22);border-radius:99px;padding:4px 12px 4px 8px;margin-bottom:10px}
+.badge-dot{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px var(--accent);flex-shrink:0}
+.badge span{font-size:10px;font-weight:700;color:var(--accent);letter-spacing:.1em;text-transform:uppercase}
+.hdr-date{font-size:10px;color:var(--t3);letter-spacing:.07em;font-family:'DM Mono',monospace}
+
+/* ── STAT CARDS ── */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}
+@media(max-width:600px){.stats-row{grid-template-columns:repeat(2,1fr);gap:8px}}
+.stat-card{background:var(--s1);border:1px solid var(--b1);border-radius:var(--r);padding:1rem 1rem .9rem;position:relative;overflow:hidden}
+.stat-card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,0.02),transparent 60%);pointer-events:none}
+.sc-accent-line{position:absolute;bottom:0;left:0;right:0;height:2px;opacity:.7}
+.sc-label{font-size:9px;font-weight:700;color:var(--t3);letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px}
+.sc-value{font-size:clamp(22px,4vw,32px);font-weight:800;line-height:1;color:var(--t1);font-family:'DM Mono',monospace}
+.sc-sub{font-size:10px;color:var(--t3);margin-top:4px}
+.sc-value.red{color:var(--red)}
+
+/* ── CHARTS ── */
+.dash-charts{display:grid;grid-template-columns:1fr;gap:12px;margin-bottom:12px}
+@media(min-width:640px){.dash-charts{grid-template-columns:200px 1fr}}
+@media(min-width:900px){.dash-charts{grid-template-columns:260px 1fr}}
+
+.donut-card{background:var(--s1);border:1px solid var(--b1);border-radius:var(--r);padding:1.25rem;display:flex;gap:1rem;align-items:center;flex-wrap:wrap}
+@media(min-width:640px){.donut-card{flex-direction:column;align-items:center;gap:.9rem}}
+.donut-section-title{font-size:9px;font-weight:700;color:var(--t3);letter-spacing:.11em;text-transform:uppercase;width:100%;text-align:center;display:none}
+@media(min-width:640px){.donut-section-title{display:block}}
+.donut-wrap{position:relative;flex-shrink:0}
+.donut-wrap svg{transform:rotate(-90deg);display:block}
+.donut-inner{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.donut-pct{font-size:clamp(20px,4vw,28px);font-weight:800;line-height:1;color:var(--t1);font-family:'DM Mono',monospace}
+.donut-lbl{font-size:9px;color:var(--t3);letter-spacing:.06em;margin-top:2px}
+.donut-legend{display:flex;flex-direction:column;gap:7px;flex:1;min-width:0}
+@media(min-width:640px){.donut-legend{width:100%}}
+.dl-row{display:flex;align-items:center;gap:7px;min-width:0}
+.dl-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.dl-name{font-size:11px;color:var(--t2);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dl-pct{font-size:11px;font-weight:700;color:var(--t1);font-family:'DM Mono',monospace;flex-shrink:0}
+
+.bar-card{background:var(--s1);border:1px solid var(--b1);border-radius:var(--r);padding:1.25rem}
+.bc-title{font-size:9px;font-weight:700;color:var(--t3);letter-spacing:.11em;text-transform:uppercase;margin-bottom:1rem}
+.bc-rows{display:flex;flex-direction:column;gap:12px}
+.bc-row{display:flex;align-items:center;gap:10px}
+.bc-name{font-size:11px;color:var(--t2);width:90px;flex-shrink:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(min-width:480px){.bc-name{width:120px}}
+.bc-outer{flex:1;height:6px;background:var(--s3);border-radius:99px;overflow:hidden}
+.bc-fill{height:100%;border-radius:99px;transition:width .7s cubic-bezier(.4,0,.2,1),background .4s}
+.bc-pct{font-size:10px;font-weight:700;font-family:'DM Mono',monospace;color:var(--t1);flex-shrink:0;width:32px;text-align:right}
+.deadline-legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px solid var(--b1)}
+.dl-legend-item{display:flex;align-items:center;gap:5px;font-size:9px;color:var(--t3);letter-spacing:.05em}
+.dl-legend-dot{width:8px;height:4px;border-radius:2px;flex-shrink:0}
+
+.gp{background:var(--s1);border:1px solid var(--b1);border-radius:var(--r);padding:1rem 1.25rem;margin-bottom:1.25rem;display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+.gp-lbl{font-size:9px;font-weight:700;color:var(--t3);letter-spacing:.11em;text-transform:uppercase;white-space:nowrap}
+.gp-bar{flex:1;min-width:80px;height:5px;background:var(--s3);border-radius:99px;overflow:hidden}
+.gp-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--accent-d),var(--accent),var(--green));transition:width .7s cubic-bezier(.4,0,.2,1)}
+.gp-pct{font-size:20px;font-weight:800;color:var(--t1);font-family:'DM Mono',monospace;white-space:nowrap}
+
+/* RULER */
+.ruler-wrap{overflow-x:auto;margin-bottom:1.25rem;padding-bottom:4px;-webkit-overflow-scrolling:touch}
+.ruler-wrap::-webkit-scrollbar{height:3px}
+.ruler{display:flex;min-width:max-content;background:var(--s1);border:1px solid var(--b1);border-radius:var(--r);overflow:hidden}
+.mc{flex:0 0 72px;padding:9px 0;text-align:center;border-right:1px solid var(--b1);position:relative}
+@media(min-width:600px){.mc{flex:0 0 88px}}
+.mc:last-child{border-right:none}
+.mc.cur{background:rgba(91,143,249,0.07)}
+.mc.cur::after{content:'';position:absolute;bottom:0;left:20%;right:20%;height:2px;background:var(--accent);border-radius:2px}
+.mc-name{font-size:10px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.05em}
+.mc-year{font-size:9px;color:var(--t3);margin-top:2px;font-family:'DM Mono',monospace}
+.mc.cur .mc-name{color:var(--accent)}
+
+/* ── JOURNEYS ── */
+.journeys{display:flex;flex-direction:column;gap:12px}
+.jcard{background:var(--s1);border:1px solid var(--b1);border-radius:var(--r);overflow:hidden;transition:border-color .2s;animation:fadeUp .3s ease}
+.jcard:hover{border-color:var(--b2)}
+.jhdr{display:flex;align-items:center;gap:10px;padding:12px 14px;cursor:pointer;user-select:none;border-bottom:1px solid transparent;transition:background .15s,border-color .15s;min-height:60px}
+.jcard.open .jhdr{border-bottom-color:var(--b1)}
+.jhdr:hover{background:var(--s2)}
+.j-pill{width:3px;border-radius:2px;flex-shrink:0;align-self:stretch}
+.j-info{flex:1;min-width:0}
+.j-name{font-size:14px;font-weight:700;color:var(--t1);display:block;line-height:1.3;word-break:break-word}
+.j-name-input{font-family:'Bricolage Grotesque',sans-serif;font-size:14px;font-weight:700;color:var(--t1);background:transparent;border:none;border-bottom:1.5px solid var(--accent);outline:none;width:100%;max-width:200px}
+.j-meta{font-size:10px;color:var(--t3);margin-top:2px;font-family:'DM Mono',monospace}
+.j-right{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.j-ring{position:relative;flex-shrink:0}
+.j-ring svg{transform:rotate(-90deg);display:block}
+.rbg{fill:none;stroke:var(--s3);stroke-width:3.5}
+.rfill{fill:none;stroke-width:3.5;stroke-linecap:round;transition:stroke-dashoffset .7s cubic-bezier(.4,0,.2,1)}
+.j-ring-lbl{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:800;font-family:'DM Mono',monospace}
+.jbtns{display:flex;gap:5px}
+.jbtn{height:30px;border-radius:var(--r-xs);border:1px solid var(--b2);background:var(--s2);color:var(--t2);font-family:'Bricolage Grotesque',sans-serif;font-size:11px;font-weight:500;cursor:pointer;transition:all .15s;display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;padding:0 8px}
+@media(min-width:480px){.jbtn{padding:0 12px;font-size:12px}}
+.jbtn:hover{background:var(--s3);color:var(--t1)}
+.jbtn.blue{border-color:rgba(91,143,249,0.3);color:var(--accent);background:rgba(91,143,249,0.08)}
+.jbtn.blue:hover{background:rgba(91,143,249,0.16)}
+.jbtn.red:hover{background:rgba(240,82,82,0.1);color:var(--red);border-color:rgba(240,82,82,0.3)}
+.jbtn-label{display:none}
+@media(min-width:480px){.jbtn-label{display:inline}}
+.chev{font-size:10px;color:var(--t3);transition:transform .25s;flex-shrink:0}
+.open .chev{transform:rotate(180deg)}
+
+/* Steps */
+.jbody{padding:1rem 1rem 1.25rem;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.jbody::-webkit-scrollbar{height:3px}
+.steps-scroll{min-width:max-content}
+.steps-track{display:flex;align-items:flex-start;position:relative}
+.tc{position:absolute;top:18px;left:28px;right:28px;height:2px;background:var(--s3);z-index:0;overflow:hidden;border-radius:99px}
+.tc-fill{height:100%;border-radius:99px;transition:width .6s,background .4s}
+.scol{display:flex;flex-direction:column;align-items:center;width:106px;flex-shrink:0;position:relative;z-index:1}
+@media(min-width:480px){.scol{width:116px}}
+.snode{width:36px;height:36px;border-radius:50%;border:2px solid var(--s3);background:var(--s1);display:flex;align-items:center;justify-content:center;transition:all .2s;cursor:pointer;touch-action:manipulation}
+.snode:active{transform:scale(.92)}
+.snode.done{border-color:var(--green);background:rgba(38,217,138,0.1)}
+.snode.late:not(.done){border-color:var(--red);background:rgba(240,82,82,0.1);animation:pulse-red 2s infinite}
+.snode.warn:not(.done){border-color:var(--amber);background:rgba(246,163,36,0.1)}
+.snum{font-size:10px;font-weight:700;color:var(--t3);font-family:'DM Mono',monospace}
+.scheck{display:none;font-size:15px;color:var(--green)}
+.snode.done .snum{display:none}
+.snode.done .scheck{display:block}
+.snode.late:not(.done) .snum{color:var(--red)}
+.snode.warn:not(.done) .snum{color:var(--amber)}
+@keyframes pulse-red{0%,100%{box-shadow:0 0 0 0 rgba(240,82,82,0)}50%{box-shadow:0 0 0 4px rgba(240,82,82,0.2)}}
+.slabel{font-size:10px;color:var(--t2);text-align:center;margin-top:7px;line-height:1.4;padding:0 3px;word-break:break-word;cursor:pointer}
+.slabel.done{text-decoration:line-through;color:var(--t3)}
+.slabel.late{color:var(--red)}
+.slabel.warn{color:var(--amber)}
+.sdeadline{font-size:9px;border-radius:99px;padding:2px 7px;margin-top:4px;font-family:'DM Mono',monospace;border:1px solid;white-space:nowrap}
+.sdeadline.ok{color:var(--t3);background:var(--s2);border-color:var(--b1)}
+.sdeadline.warn{color:var(--amber);background:rgba(246,163,36,0.1);border-color:rgba(246,163,36,0.3)}
+.sdeadline.late{color:var(--red);background:rgba(240,82,82,0.1);border-color:rgba(240,82,82,0.3)}
+.sdeadline.done{color:var(--green);background:rgba(38,217,138,0.08);border-color:rgba(38,217,138,0.2)}
+.subs{width:100%;margin-top:7px;display:flex;flex-direction:column;gap:3px;padding:0 3px}
+.sub{display:flex;align-items:flex-start;gap:5px;cursor:pointer;padding:4px;border-radius:var(--r-xs);transition:background .1s;touch-action:manipulation}
+.sub:active{background:var(--s2)}
+.sub-box{width:13px;height:13px;border-radius:3px;border:1.5px solid var(--s3);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .15s;margin-top:1px}
+.sub-box.done{background:var(--green);border-color:var(--green)}
+.sub-chk{font-size:9px;color:#080810;display:none;font-weight:900}
+.sub-box.done .sub-chk{display:block}
+.sub-lbl{font-size:10px;color:var(--t3);line-height:1.4}
+.sub-lbl.done{text-decoration:line-through;opacity:.5}
+.add-sub{display:flex;align-items:center;gap:4px;font-size:10px;color:var(--t3);cursor:pointer;padding:4px;border-radius:var(--r-xs);border:none;background:transparent;transition:all .15s;font-family:'Bricolage Grotesque',sans-serif;touch-action:manipulation}
+.add-sub:active{color:var(--accent)}
+.add-step-col{display:flex;flex-direction:column;align-items:center;width:46px;flex-shrink:0;position:relative;z-index:1;padding-top:3px}
+.add-step-circ{width:30px;height:30px;border-radius:50%;border:1.5px dashed var(--s4);background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--t3);font-size:20px;line-height:1;transition:all .2s;touch-action:manipulation}
+.add-step-circ:active{border-color:var(--accent);color:var(--accent)}
+
+.add-journey{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:14px;border:1.5px dashed var(--b2);border-radius:var(--r);background:transparent;color:var(--t3);font-family:'Bricolage Grotesque',sans-serif;font-size:13px;font-weight:500;cursor:pointer;transition:all .2s;margin-top:6px;touch-action:manipulation}
+.add-journey:active{border-color:var(--accent);color:var(--accent)}
+@media(hover:hover){.add-journey:hover{border-color:var(--accent);color:var(--accent);background:rgba(91,143,249,.05)}}
+
+/* ── LOCKED state (readonly) ── */
+body.locked .snode{cursor:default;pointer-events:none}
+body.locked .sub{pointer-events:none}
+body.locked .add-sub{display:none}
+body.locked .add-step-circ{display:none}
+body.locked .add-journey{display:none}
+body.locked .jbtns{display:none}
+body.locked .j-name{cursor:default;border-bottom-color:transparent}
+body.locked .slabel{cursor:default}
+
+/* ── MODAL ── */
+.mo{position:fixed;inset:0;background:rgba(0,0,0,0.82);z-index:1000;display:flex;align-items:flex-end;justify-content:center;backdrop-filter:blur(8px);padding:0}
+@media(min-width:520px){.mo{align-items:center;padding:1rem}}
+.m-box{background:var(--s2);border:1px solid var(--b2);border-radius:18px 18px 0 0;padding:1.5rem 1.5rem 2rem;width:100%;max-width:440px;box-shadow:0 -24px 60px rgba(0,0,0,0.6);max-height:92vh;overflow-y:auto}
+@media(min-width:520px){.m-box{border-radius:18px;padding:2rem;max-height:none}}
+.m-handle{width:36px;height:4px;background:var(--b2);border-radius:2px;margin:0 auto 1.25rem;display:block}
+@media(min-width:520px){.m-handle{display:none}}
+.m-title{font-size:17px;font-weight:800;color:var(--t1);margin-bottom:1.25rem}
+.m-field{margin-bottom:12px}
+.m-field label{font-size:10px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:.09em;display:block;margin-bottom:6px}
+.m-field input,.m-field select{width:100%;background:var(--s3);border:1px solid var(--b2);border-radius:var(--r-sm);padding:12px 14px;font-family:'Bricolage Grotesque',sans-serif;font-size:16px;color:var(--t1);outline:none;transition:border-color .15s;-webkit-appearance:none;appearance:none}
+.m-field input[type="date"]{color-scheme:dark;cursor:pointer}
+.m-field input[type="password"]{letter-spacing:.1em}
+.m-field input:focus,.m-field select:focus{border-color:var(--accent)}
+.m-field select option{background:var(--s2)}
+.m-hint{font-size:10px;color:var(--t3);margin-top:5px}
+.m-error{font-size:12px;color:var(--red);margin-top:6px;display:none}
+.m-error.show{display:block}
+.color-grid{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+.cswatch{width:32px;height:32px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:transform .15s,border-color .15s;touch-action:manipulation}
+.cswatch.sel{border-color:#fff;transform:scale(1.15)}
+.m-actions{display:flex;gap:8px;margin-top:1.5rem}
+.m-primary{flex:1;padding:13px;border:none;border-radius:var(--r-sm);background:var(--accent);color:#fff;font-family:'Bricolage Grotesque',sans-serif;font-size:15px;font-weight:700;cursor:pointer;transition:background .15s;touch-action:manipulation}
+.m-primary:active{background:var(--accent-d)}
+.m-cancel{padding:13px 16px;border:1px solid var(--b2);border-radius:var(--r-sm);background:transparent;color:var(--t2);font-family:'Bricolage Grotesque',sans-serif;font-size:14px;cursor:pointer;touch-action:manipulation}
+.m-cancel:active{background:var(--s3)}
+.m-del{padding:13px 14px;border:1px solid rgba(240,82,82,0.3);border-radius:var(--r-sm);background:rgba(240,82,82,0.1);color:var(--red);font-family:'Bricolage Grotesque',sans-serif;font-size:14px;cursor:pointer;touch-action:manipulation}
+
+/* TOAST */
+.toast{position:fixed;bottom:1.5rem;left:50%;transform:translateX(-50%) translateY(80px);background:var(--s2);border:1px solid var(--b2);border-radius:99px;padding:10px 20px;font-size:13px;font-weight:500;color:var(--t2);z-index:2000;transition:transform .3s cubic-bezier(.4,0,.2,1),opacity .3s;opacity:0;pointer-events:none;white-space:nowrap;box-shadow:0 8px 32px rgba(0,0,0,0.5);max-width:calc(100vw - 2rem);text-align:center}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+
+::-webkit-scrollbar{height:4px;width:4px}
+::-webkit-scrollbar-track{background:var(--s2)}
+::-webkit-scrollbar-thumb{background:var(--s3);border-radius:2px}
+body.modal-open{overflow:hidden}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="nav-brand">
+    <div class="nav-dot"></div>
+    <div class="nav-title">Jornada <span>360</span></div>
+  </div>
+  <div class="nav-status">
+    <div class="nav-status-dot offline" id="navDot"></div>
+    <div class="nav-status-label" id="navLabel">Visitante</div>
+  </div>
+  <button class="nav-btn login" id="navBtn" onclick="navBtnClick()">Entrar</button>
+</nav>
+
+<!-- READ-ONLY BANNER -->
+<div class="readonly-bar hidden" id="readonlyBar">
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+  Modo leitura — faça login para editar
+</div>
+
+<div class="wrap" id="mainWrap">
+
+  <!-- HEADER -->
+  <div class="hdr">
+    <div class="badge"><div class="badge-dot"></div><span>Roadmap Pessoal</span></div>
+    <div class="hdr-date">MAI 2025 → ABR 2026 &nbsp;·&nbsp; 12 MESES</div>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="sc-label">Jornadas</div>
+      <div class="sc-value" id="sJ">0</div>
+      <div class="sc-sub">ativas</div>
+      <div class="sc-accent-line" style="background:linear-gradient(90deg,transparent,var(--accent),transparent)"></div>
+    </div>
+    <div class="stat-card">
+      <div class="sc-label">Etapas</div>
+      <div class="sc-value" id="sS">0</div>
+      <div class="sc-sub">total</div>
+      <div class="sc-accent-line" style="background:linear-gradient(90deg,transparent,var(--t3),transparent)"></div>
+    </div>
+    <div class="stat-card">
+      <div class="sc-label">Concluídas</div>
+      <div class="sc-value" id="sD">0</div>
+      <div class="sc-sub">checkadas</div>
+      <div class="sc-accent-line" style="background:linear-gradient(90deg,transparent,var(--green),transparent)"></div>
+    </div>
+    <div class="stat-card">
+      <div class="sc-label">Atrasadas</div>
+      <div class="sc-value red" id="sL">0</div>
+      <div class="sc-sub">prazo vencido</div>
+      <div class="sc-accent-line" style="background:linear-gradient(90deg,transparent,var(--red),transparent)"></div>
+    </div>
+  </div>
+
+  <!-- CHARTS -->
+  <div class="dash-charts">
+    <div class="donut-card">
+      <div class="donut-section-title">Progresso geral</div>
+      <div class="donut-wrap" id="donutWrap">
+        <svg id="donutSvg" width="120" height="120" viewBox="0 0 120 120"></svg>
+        <div class="donut-inner">
+          <div class="donut-pct" id="donutPct">0%</div>
+          <div class="donut-lbl">GERAL</div>
+        </div>
+      </div>
+      <div class="donut-legend" id="donutLegend"></div>
+    </div>
+    <div class="bar-card">
+      <div class="bc-title">Progresso por jornada</div>
+      <div class="bc-rows" id="bcRows"></div>
+      <div class="deadline-legend">
+        <div class="dl-legend-item"><div class="dl-legend-dot" style="background:#5b8ff9"></div>No prazo</div>
+        <div class="dl-legend-item"><div class="dl-legend-dot" style="background:#f6a324"></div>Vencendo em breve</div>
+        <div class="dl-legend-item"><div class="dl-legend-dot" style="background:#f05252"></div>Atrasada</div>
+        <div class="dl-legend-item"><div class="dl-legend-dot" style="background:#26d98a"></div>Concluída</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GLOBAL PROG -->
+  <div class="gp">
+    <div class="gp-lbl">Total</div>
+    <div class="gp-bar"><div class="gp-fill" id="gpFill" style="width:0%"></div></div>
+    <div class="gp-pct" id="gpPct">0%</div>
+  </div>
+
+  <!-- RULER -->
+  <div class="ruler-wrap"><div class="ruler" id="ruler"></div></div>
+
+  <!-- JOURNEYS -->
+  <div class="journeys" id="journeysArea"></div>
+  <button class="add-journey" id="addJourneyBtn" onclick="openModal('journey')">＋ nova jornada</button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ═══════════════════════════════════════════════
+   CONSTANTS & DB KEYS
+═══════════════════════════════════════════════ */
+const DB_KEY   = 'j360_db_v1';      // main data
+const SESS_KEY = 'j360_session';     // session token
+const CREDS    = { user:'jhonathan', pass:'MeGaDeTh3$' };
+
+const MS = ['Mai','Jun','Jul','Ago','Set','Out','Nov','Dez','Jan','Fev','Mar','Abr'];
+const MF = ['Maio 2025','Jun 2025','Jul 2025','Ago 2025','Set 2025','Out 2025','Nov 2025','Dez 2025','Jan 2026','Fev 2026','Mar 2026','Abr 2026'];
+const MY = ['2025','2025','2025','2025','2025','2025','2025','2025','2026','2026','2026','2026'];
+const PAL = ['#5b8ff9','#26d98a','#f6a324','#f05252','#a78bfa','#f472b6','#34d399','#fb923c','#60a5fa','#e879f9'];
+
+/* ═══════════════════════════════════════════════
+   SESSION
+═══════════════════════════════════════════════ */
+function isLogged(){
+  try{
+    const s=JSON.parse(sessionStorage.getItem(SESS_KEY));
+    return s && s.user === CREDS.user && s.expires > Date.now();
+  }catch(e){return false}
+}
+function login(user,pass){
+  if(user===CREDS.user && pass===CREDS.pass){
+    sessionStorage.setItem(SESS_KEY, JSON.stringify({user, expires: Date.now()+8*60*60*1000}));
+    return true;
+  }
+  return false;
+}
+function logout(){
+  sessionStorage.removeItem(SESS_KEY);
+  applySession();
+  toast('Sessão encerrada');
+}
+
+function applySession(){
+  const logged = isLogged();
+  // navbar
+  document.getElementById('navDot').className  = 'nav-status-dot '+(logged?'online':'offline');
+  document.getElementById('navLabel').textContent = logged ? 'Jhonathan' : 'Visitante';
+  const btn = document.getElementById('navBtn');
+  btn.textContent = logged ? 'Sair' : 'Entrar';
+  btn.className   = 'nav-btn '+(logged?'logout':'login');
+  // readonly bar
+  const bar = document.getElementById('readonlyBar');
+  bar.classList.toggle('hidden', logged);
+  document.body.classList.toggle('has-bar', !logged);
+  // lock body
+  document.body.classList.toggle('locked', !logged);
+}
+
+function navBtnClick(){
+  if(isLogged()) logout();
+  else openModal('login');
+}
+
+/* ═══════════════════════════════════════════════
+   DATABASE — localStorage permanente
+═══════════════════════════════════════════════ */
+const DEFAULT_DATA = {
+  nextJId: 6,
+  journeys:[
+    {id:1,name:'Mudar de casa',color:0,open:true,steps:[
+      {id:1,label:'Achar casa',month:0,done:false,deadline:'',subs:[{id:1,label:'Pesquisar bairros',done:false},{id:2,label:'Visitar imóveis',done:false}]},
+      {id:2,label:'Pagar caução',month:1,done:false,deadline:'',subs:[{id:1,label:'Juntar valor',done:false},{id:2,label:'Assinar contrato',done:false}]},
+      {id:3,label:'Pagar caminhão',month:2,done:false,deadline:'',subs:[{id:1,label:'Cotar fretes',done:false}]},
+      {id:4,label:'Mudar!',month:2,done:false,deadline:'',subs:[]}
+    ]},
+    {id:2,name:'Trocar de carro',color:1,open:true,steps:[
+      {id:1,label:'Arrumar lataria',month:1,done:false,deadline:'',subs:[{id:1,label:'Orçar funileiro',done:false},{id:2,label:'Fazer serviço',done:false}]},
+      {id:2,label:'Anunciar',month:3,done:false,deadline:'',subs:[{id:1,label:'Tirar fotos',done:false},{id:2,label:'Postar OLX/Insta',done:false}]},
+      {id:3,label:'Vender',month:4,done:false,deadline:'',subs:[]}
+    ]},
+    {id:3,name:'Contas',color:2,open:true,steps:[
+      {id:1,label:'Quitar conta X',month:0,done:false,deadline:'',subs:[]},
+      {id:2,label:'Quitar conta Y',month:3,done:false,deadline:'',subs:[]},
+      {id:3,label:'Quitar conta Z',month:6,done:false,deadline:'',subs:[]}
+    ]},
+    {id:4,name:'Economia',color:3,open:false,steps:[
+      {id:1,label:'Guardar R$1.000',month:1,done:false,deadline:'',subs:[]},
+      {id:2,label:'Guardar R$2.000',month:4,done:false,deadline:'',subs:[]},
+      {id:3,label:'Guardar R$1.000',month:8,done:false,deadline:'',subs:[]}
+    ]},
+    {id:5,name:'Dieta',color:4,open:false,steps:[
+      {id:1,label:'1ª semana',month:0,done:false,deadline:'',subs:[]},
+      {id:2,label:'2ª semana',month:0,done:false,deadline:'',subs:[]},
+      {id:3,label:'3ª semana',month:1,done:false,deadline:'',subs:[]},
+      {id:4,label:'2º mês',month:1,done:false,deadline:'',subs:[]}
+    ]}
+  ]
+};
+
+function dbLoad(){
+  try{
+    const raw = localStorage.getItem(DB_KEY);
+    if(!raw) return JSON.parse(JSON.stringify(DEFAULT_DATA));
+    const data = JSON.parse(raw);
+    // migration: ensure deadline field exists
+    data.journeys.forEach(j=>j.steps.forEach(s=>{if(s.deadline===undefined)s.deadline=''}));
+    return data;
+  }catch(e){ return JSON.parse(JSON.stringify(DEFAULT_DATA)) }
+}
+
+function dbSave(data){
+  try{ localStorage.setItem(DB_KEY, JSON.stringify(data)); }
+  catch(e){ console.warn('DB save failed', e); }
+}
+
+// Guard: só salva se logado
+function sv(){
+  if(!isLogged()) return;
+  dbSave(S);
+}
+
+let S = dbLoad();
+let _m = {type:null,jid:null,sid:null,color:0};
+
+/* ═══════════════════════════════════════════════
+   BOOT
+═══════════════════════════════════════════════ */
+document.addEventListener('DOMContentLoaded',()=>{
+  buildRuler();
+  applySession();
+  render();
+});
+
+function buildRuler(){
+  const r=document.getElementById('ruler'); r.innerHTML='';
+  MS.forEach((m,i)=>{
+    const c=document.createElement('div');
+    c.className='mc'+(i===0?' cur':'');
+    c.innerHTML=`<div class="mc-name">${m}</div><div class="mc-year">${MY[i]}</div>`;
+    r.appendChild(c);
+  });
+}
+
+/* ═══════════════════════════════════════════════
+   DEADLINE HELPERS
+═══════════════════════════════════════════════ */
+function deadlineStatus(step){
+  if(step.done) return 'done';
+  if(!step.deadline) return 'none';
+  const today=new Date(); today.setHours(0,0,0,0);
+  const dl=new Date(step.deadline+'T00:00:00');
+  const diff=Math.floor((dl-today)/(1000*60*60*24));
+  if(diff<0) return 'late';
+  if(diff<=7) return 'warn';
+  return 'ok';
+}
+function deadlineLabel(step){
+  if(!step.deadline) return null;
+  const today=new Date(); today.setHours(0,0,0,0);
+  const dl=new Date(step.deadline+'T00:00:00');
+  const diff=Math.floor((dl-today)/(1000*60*60*24));
+  const fmt=dl.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'});
+  if(step.done) return `✓ ${fmt}`;
+  if(diff<0) return `${Math.abs(diff)}d atrasado`;
+  if(diff===0) return 'vence hoje!';
+  if(diff<=7) return `${diff}d restantes`;
+  return fmt;
+}
+function journeyBarColor(j){
+  if(j.steps.length && j.steps.every(s=>s.done)) return '#26d98a';
+  const st=j.steps.filter(s=>!s.done).map(s=>deadlineStatus(s));
+  if(st.includes('late')) return '#f05252';
+  if(st.includes('warn')) return '#f6a324';
+  return '#5b8ff9';
+}
+
+/* ═══════════════════════════════════════════════
+   CALCS
+═══════════════════════════════════════════════ */
+function jPct(j){
+  const s=j.steps, sb=s.flatMap(x=>x.subs), tot=s.length+sb.length;
+  if(!tot) return 0;
+  return Math.round((s.filter(x=>x.done).length+sb.filter(x=>x.done).length)/tot*100);
+}
+function gPct(){
+  const s=S.journeys.flatMap(j=>j.steps), sb=s.flatMap(x=>x.subs), tot=s.length+sb.length;
+  if(!tot) return 0;
+  return Math.round((s.filter(x=>x.done).length+sb.filter(x=>x.done).length)/tot*100);
+}
+function lateCount(){ return S.journeys.flatMap(j=>j.steps).filter(s=>deadlineStatus(s)==='late').length; }
+
+/* ═══════════════════════════════════════════════
+   RENDER
+═══════════════════════════════════════════════ */
+function render(){
+  const area=document.getElementById('journeysArea');
+  area.innerHTML='';
+  S.journeys.forEach(j=>area.appendChild(buildCard(j)));
+  updateStats(); updateDonut(); updateBars();
+}
+
+function updateStats(){
+  const s=S.journeys.flatMap(j=>j.steps), sb=s.flatMap(x=>x.subs);
+  const done=s.filter(x=>x.done).length+sb.filter(x=>x.done).length;
+  const gp=gPct();
+  document.getElementById('sJ').textContent=S.journeys.length;
+  document.getElementById('sS').textContent=s.length+sb.length;
+  document.getElementById('sD').textContent=done;
+  document.getElementById('sL').textContent=lateCount();
+  document.getElementById('gpFill').style.width=gp+'%';
+  document.getElementById('gpPct').textContent=gp+'%';
+}
+
+function donutSize(){ return window.innerWidth<520?110:150; }
+
+function updateDonut(){
+  const gp=gPct();
+  document.getElementById('donutPct').textContent=gp+'%';
+  const sz=donutSize();
+  const svg=document.getElementById('donutSvg');
+  svg.setAttribute('width',sz); svg.setAttribute('height',sz);
+  svg.setAttribute('viewBox',`0 0 ${sz} ${sz}`);
+  svg.innerHTML='';
+  const wrap=document.getElementById('donutWrap');
+  wrap.style.width=sz+'px'; wrap.style.height=sz+'px';
+  const cx=sz/2,cy=sz/2,R=sz*0.38,sw=sz*0.07,circ=2*Math.PI*R;
+  const ns='http://www.w3.org/2000/svg';
+  const bg=document.createElementNS(ns,'circle');
+  bg.setAttribute('cx',cx); bg.setAttribute('cy',cy); bg.setAttribute('r',R);
+  bg.setAttribute('fill','none'); bg.setAttribute('stroke','#1a1a28'); bg.setAttribute('stroke-width',sw);
+  svg.appendChild(bg);
+  if(S.journeys.length){
+    const gap=0.025, segRad=(2*Math.PI/S.journeys.length)-gap;
+    S.journeys.forEach((j,i)=>{
+      const p=jPct(j)/100, startAngle=i*(2*Math.PI/S.journeys.length);
+      const col=PAL[j.color%PAL.length];
+      const trk=document.createElementNS(ns,'circle');
+      trk.setAttribute('cx',cx); trk.setAttribute('cy',cy); trk.setAttribute('r',R);
+      trk.setAttribute('fill','none'); trk.setAttribute('stroke',col);
+      trk.setAttribute('stroke-width',sw); trk.setAttribute('stroke-opacity','0.14');
+      trk.setAttribute('stroke-dasharray',`${(segRad*R).toFixed(2)} ${circ.toFixed(2)}`);
+      trk.setAttribute('stroke-dashoffset',`${(-(startAngle*R)).toFixed(2)}`);
+      svg.appendChild(trk);
+      if(p>0.01){
+        const fill=document.createElementNS(ns,'circle');
+        fill.setAttribute('cx',cx); fill.setAttribute('cy',cy); fill.setAttribute('r',R);
+        fill.setAttribute('fill','none'); fill.setAttribute('stroke',col); fill.setAttribute('stroke-width',sw);
+        fill.setAttribute('stroke-dasharray',`${(segRad*R*p).toFixed(2)} ${circ.toFixed(2)}`);
+        fill.setAttribute('stroke-dashoffset',`${(-(startAngle*R)).toFixed(2)}`);
+        fill.setAttribute('stroke-linecap','round');
+        svg.appendChild(fill);
+      }
+    });
+  }
+  const leg=document.getElementById('donutLegend'); leg.innerHTML='';
+  S.journeys.forEach(j=>{
+    const row=document.createElement('div'); row.className='dl-row';
+    row.innerHTML=`<div class="dl-dot" style="background:${PAL[j.color%PAL.length]}"></div><div class="dl-name">${j.name}</div><div class="dl-pct">${jPct(j)}%</div>`;
+    leg.appendChild(row);
+  });
+}
+
+function updateBars(){
+  const rows=document.getElementById('bcRows'); rows.innerHTML='';
+  S.journeys.forEach(j=>{
+    const p=jPct(j), col=journeyBarColor(j);
+    const row=document.createElement('div'); row.className='bc-row';
+    row.innerHTML=`<div class="bc-name" title="${j.name}">${j.name}</div>
+      <div class="bc-outer"><div class="bc-fill" style="width:${p}%;background:${col}"></div></div>
+      <div class="bc-pct">${p}%</div>`;
+    rows.appendChild(row);
+  });
+}
+
+let _resizeTimer;
+window.addEventListener('resize',()=>{ clearTimeout(_resizeTimer); _resizeTimer=setTimeout(()=>updateDonut(),150); });
+
+/* ═══════════════════════════════════════════════
+   BUILD JOURNEY CARD
+═══════════════════════════════════════════════ */
+function buildCard(j){
+  const card=document.createElement('div');
+  card.className='jcard'+(j.open?' open':'');
+  card.id='jcard-'+j.id;
+  const col=PAL[j.color%PAL.length];
+  const p=jPct(j);
+  const R=13, circ=2*Math.PI*R, off=circ-(p/100)*circ;
+  const sDone=j.steps.filter(s=>s.done).length;
+  const sbAll=j.steps.flatMap(s=>s.subs), sbDone=sbAll.filter(s=>s.done).length;
+  const lateSteps=j.steps.filter(s=>deadlineStatus(s)==='late').length;
+  const warnSteps=j.steps.filter(s=>deadlineStatus(s)==='warn').length;
+  let metaExtra='';
+  if(lateSteps>0) metaExtra+=` · <span style="color:var(--red)">${lateSteps} atrasada${lateSteps>1?'s':''}</span>`;
+  else if(warnSteps>0) metaExtra+=` · <span style="color:var(--amber)">${warnSteps} vencendo</span>`;
+
+  card.innerHTML=`<div class="jhdr" id="jhdr-${j.id}">
+    <div class="j-pill" style="background:${col}"></div>
+    <div class="j-info" onclick="toggleJ(${j.id})">
+      <div class="j-name" id="jn-${j.id}">${j.name}</div>
+      <div class="j-meta">${sDone}/${j.steps.length} etapas · ${sbDone}/${sbAll.length} sub${metaExtra}</div>
+    </div>
+    <div class="j-right">
+      <div class="j-ring">
+        <svg width="40" height="40" viewBox="0 0 36 36">
+          <circle class="rbg" cx="18" cy="18" r="${R}"/>
+          <circle class="rfill" cx="18" cy="18" r="${R}" stroke="${col}" stroke-dasharray="${circ.toFixed(2)}" stroke-dashoffset="${off.toFixed(2)}"/>
+        </svg>
+        <div class="j-ring-lbl" style="color:${col}">${p}%</div>
+      </div>
+      <div class="jbtns">
+        <button class="jbtn blue" onclick="guardedAction(()=>openModal('step',${j.id}))">＋<span class="jbtn-label"> etapa</span></button>
+        <button class="jbtn red" onclick="guardedAction(()=>delJ(${j.id}))">✕</button>
+      </div>
+      <div class="chev" onclick="toggleJ(${j.id})">▼</div>
+    </div>
+  </div>`;
+
+  // edit name: long press (mobile) or dblclick
+  const nameEl=card.querySelector('.j-name');
+  let _lp;
+  nameEl.addEventListener('touchstart',()=>{ _lp=setTimeout(()=>guardedAction(()=>editJName(j.id)),600); },{passive:true});
+  nameEl.addEventListener('touchend',()=>clearTimeout(_lp));
+  nameEl.addEventListener('touchmove',()=>clearTimeout(_lp));
+  nameEl.addEventListener('dblclick',()=>guardedAction(()=>editJName(j.id)));
+
+  if(j.open){
+    const body=document.createElement('div'); body.className='jbody';
+    const scroll=document.createElement('div'); scroll.className='steps-scroll';
+    const track=document.createElement('div'); track.className='steps-track';
+
+    const tc=document.createElement('div'); tc.className='tc';
+    const tcf=document.createElement('div'); tcf.className='tc-fill';
+    const dr=j.steps.length>1 ? j.steps.filter(s=>s.done).length/(j.steps.length-1) : 0;
+    tcf.style.width=Math.min(100,Math.round(dr*100))+'%';
+    tcf.style.background=journeyBarColor(j);
+    tc.appendChild(tcf); track.appendChild(tc);
+
+    j.steps.forEach((step,idx)=>{
+      const st=deadlineStatus(step);
+      const col2=document.createElement('div'); col2.className='scol';
+
+      const node=document.createElement('div');
+      node.className='snode'+(step.done?' done':st==='late'?' late':st==='warn'?' warn':'');
+      node.innerHTML=`<span class="snum">${idx+1}</span><span class="scheck">✓</span>`;
+      node.onclick=()=>guardedAction(()=>toggleStep(j.id,step.id));
+      col2.appendChild(node);
+
+      const lbl=document.createElement('div');
+      lbl.className='slabel'+(step.done?' done':st==='late'?' late':st==='warn'?' warn':'');
+      lbl.textContent=step.label;
+      lbl.title='Toque longo ou duplo clique para editar';
+      let _lp2;
+      lbl.addEventListener('touchstart',()=>{ _lp2=setTimeout(()=>guardedAction(()=>openModal('editstep',j.id,step.id)),600); },{passive:true});
+      lbl.addEventListener('touchend',()=>clearTimeout(_lp2));
+      lbl.addEventListener('touchmove',()=>clearTimeout(_lp2));
+      lbl.ondblclick=()=>guardedAction(()=>openModal('editstep',j.id,step.id));
+      col2.appendChild(lbl);
+
+      const dlLabel=deadlineLabel(step);
+      const badge=document.createElement('div');
+      badge.className=`sdeadline ${step.done?'done':st==='none'?'ok':st}`;
+      badge.textContent=dlLabel || (MS[step.month]||MS[0]);
+      col2.appendChild(badge);
+
+      const subs=document.createElement('div'); subs.className='subs';
+      step.subs.forEach(sub=>{
+        const si=document.createElement('div'); si.className='sub';
+        si.onclick=e=>{ e.stopPropagation(); guardedAction(()=>toggleSub(j.id,step.id,sub.id)); };
+        si.innerHTML=`<div class="sub-box ${sub.done?'done':''}"><span class="sub-chk">✓</span></div><span class="sub-lbl ${sub.done?'done':''}">${sub.label}</span>`;
+        subs.appendChild(si);
+      });
+      const asb=document.createElement('button'); asb.className='add-sub'; asb.textContent='＋ sub';
+      asb.onclick=e=>{ e.stopPropagation(); guardedAction(()=>openModal('sub',j.id,step.id)); };
+      subs.appendChild(asb);
+      col2.appendChild(subs);
+      track.appendChild(col2);
+    });
+
+    const ac=document.createElement('div'); ac.className='add-step-col';
+    const acirc=document.createElement('div'); acirc.className='add-step-circ'; acirc.textContent='+';
+    acirc.onclick=()=>guardedAction(()=>openModal('step',j.id));
+    ac.appendChild(acirc); track.appendChild(ac);
+    scroll.appendChild(track); body.appendChild(scroll); card.appendChild(body);
+  }
+  return card;
+}
+
+/* ═══════════════════════════════════════════════
+   GUARD — só age se logado
+═══════════════════════════════════════════════ */
+function guardedAction(fn){
+  if(!isLogged()){ toast('Faça login para editar'); return; }
+  fn();
+}
+
+/* ═══════════════════════════════════════════════
+   INTERACTIONS
+═══════════════════════════════════════════════ */
+function toggleJ(jid){
+  const j=S.journeys.find(x=>x.id===jid);
+  if(j){ j.open=!j.open; sv(); render(); }
+}
+function toggleStep(jid,sid){
+  const j=S.journeys.find(x=>x.id===jid), s=j.steps.find(x=>x.id===sid);
+  s.done=!s.done;
+  if(s.done) s.subs.forEach(sub=>sub.done=true);
+  toast(s.done?'✓ Etapa concluída':'Etapa reaberta');
+  sv(); render();
+}
+function toggleSub(jid,sid,subid){
+  const j=S.journeys.find(x=>x.id===jid), s=j.steps.find(x=>x.id===sid), sub=s.subs.find(x=>x.id===subid);
+  sub.done=!sub.done;
+  if(!sub.done) s.done=false;
+  sv(); render();
+}
+function delJ(jid){
+  if(!confirm('Deletar esta jornada?')) return;
+  S.journeys=S.journeys.filter(x=>x.id!==jid);
+  sv(); render();
+}
+function editJName(jid){
+  const j=S.journeys.find(x=>x.id===jid);
+  const sp=document.getElementById('jn-'+jid); if(!sp) return;
+  const inp=document.createElement('input'); inp.className='j-name-input'; inp.value=j.name;
+  sp.replaceWith(inp); inp.focus(); inp.select();
+  const done=()=>{ j.name=inp.value.trim()||j.name; sv(); render(); };
+  inp.onblur=done;
+  inp.onkeydown=e=>{ if(e.key==='Enter') inp.blur(); };
+}
+
+/* ═══════════════════════════════════════════════
+   MODAL
+═══════════════════════════════════════════════ */
+function openModal(type,jid,sid){
+  _m={type,jid,sid,color:0};
+  const handle='<div class="m-handle"></div>';
+  let html='';
+
+  if(type==='login'){
+    html=`<div class="m-box" onclick="event.stopPropagation()">${handle}
+      <div class="m-title">Entrar</div>
+      <div class="m-field"><label>Usuário</label><input id="m-user" placeholder="usuário" autocomplete="username"/></div>
+      <div class="m-field"><label>Senha</label><input type="password" id="m-pass" placeholder="••••••••" autocomplete="current-password"/></div>
+      <div class="m-error" id="m-err">Usuário ou senha incorretos</div>
+      <div class="m-actions"><button class="m-cancel" onclick="closeModal()">Cancelar</button><button class="m-primary" onclick="doLogin()">Entrar</button></div>
+    </div>`;
+  }
+  else if(type==='journey'){
+    html=`<div class="m-box" onclick="event.stopPropagation()">${handle}
+      <div class="m-title">Nova jornada</div>
+      <div class="m-field"><label>Nome</label><input id="m-jname" placeholder="Ex: Projeto pessoal X"/></div>
+      <div class="m-field"><label>Cor</label><div class="color-grid">${PAL.map((c,i)=>`<div class="cswatch${i===0?' sel':''}" style="background:${c}" onclick="selC(${i})"></div>`).join('')}</div></div>
+      <div class="m-actions"><button class="m-cancel" onclick="closeModal()">Cancelar</button><button class="m-primary" onclick="doJ()">Criar</button></div>
+    </div>`;
+  }
+  else if(type==='step'){
+    html=`<div class="m-box" onclick="event.stopPropagation()">${handle}
+      <div class="m-title">Nova etapa</div>
+      <div class="m-field"><label>Nome</label><input id="m-sname" placeholder="Ex: Assinar contrato"/></div>
+      <div class="m-field"><label>Mês na linha do tempo</label><select id="m-smonth">${MF.map((m,i)=>`<option value="${i}">${m}</option>`).join('')}</select></div>
+      <div class="m-field"><label>Prazo (data limite)</label><input type="date" id="m-sdeadline"/>
+        <div class="m-hint">Opcional — deixe em branco sem prazo</div>
+      </div>
+      <div class="m-actions"><button class="m-cancel" onclick="closeModal()">Cancelar</button><button class="m-primary" onclick="doStep()">Adicionar</button></div>
+    </div>`;
+  }
+  else if(type==='sub'){
+    html=`<div class="m-box" onclick="event.stopPropagation()">${handle}
+      <div class="m-title">Nova subetapa</div>
+      <div class="m-field"><label>Nome</label><input id="m-subname" placeholder="Ex: Pesquisar fornecedores"/></div>
+      <div class="m-actions"><button class="m-cancel" onclick="closeModal()">Cancelar</button><button class="m-primary" onclick="doSub()">Adicionar</button></div>
+    </div>`;
+  }
+  else if(type==='editstep'){
+    const j=S.journeys.find(x=>x.id===jid), s=j.steps.find(x=>x.id===sid);
+    html=`<div class="m-box" onclick="event.stopPropagation()">${handle}
+      <div class="m-title">Editar etapa</div>
+      <div class="m-field"><label>Nome</label><input id="m-esname" value="${s.label}"/></div>
+      <div class="m-field"><label>Mês na linha do tempo</label><select id="m-esmonth">${MF.map((m,i)=>`<option value="${i}"${i===s.month?' selected':''}>${m}</option>`).join('')}</select></div>
+      <div class="m-field"><label>Prazo (data limite)</label><input type="date" id="m-esdeadline" value="${s.deadline||''}"/>
+        <div class="m-hint">Deixe em branco para remover</div>
+      </div>
+      <div class="m-actions"><button class="m-del" onclick="doDelStep()">Excluir</button><button class="m-cancel" onclick="closeModal()">Cancelar</button><button class="m-primary" onclick="doEditStep()">Salvar</button></div>
+    </div>`;
+  }
+
+  const ov=document.createElement('div');
+  ov.className='mo'; ov.id='mo'; ov.innerHTML=html;
+  ov.onclick=e=>{ if(e.target===ov) closeModal(); };
+  document.body.appendChild(ov);
+  document.body.classList.add('modal-open');
+
+  setTimeout(()=>{
+    const inp=ov.querySelector('input[type="text"],input:not([type]),input[type="password"]');
+    if(inp) inp.focus();
+  },80);
+
+  // Enter key on login fields
+  if(type==='login'){
+    setTimeout(()=>{
+      const u=document.getElementById('m-user');
+      const p=document.getElementById('m-pass');
+      if(u) u.onkeydown=e=>{ if(e.key==='Enter'){ document.getElementById('m-pass').focus(); } };
+      if(p) p.onkeydown=e=>{ if(e.key==='Enter') doLogin(); };
+    },100);
+  }
+}
+
+function closeModal(){
+  const el=document.getElementById('mo'); if(el) el.remove();
+  document.body.classList.remove('modal-open');
+}
+function selC(i){
+  _m.color=i;
+  document.querySelectorAll('.cswatch').forEach((el,idx)=>el.classList.toggle('sel',idx===i));
+}
+
+// ── LOGIN ──
+function doLogin(){
+  const u=document.getElementById('m-user').value.trim();
+  const p=document.getElementById('m-pass').value;
+  if(login(u,p)){
+    closeModal();
+    applySession();
+    toast('✓ Bem-vindo, Jhonathan!');
+    render();
+  } else {
+    document.getElementById('m-err').classList.add('show');
+    document.getElementById('m-pass').value='';
+    document.getElementById('m-pass').focus();
+  }
+}
+
+// ── CRUD ──
+function doJ(){
+  const n=document.getElementById('m-jname').value.trim(); if(!n) return;
+  S.journeys.push({id:S.nextJId++,name:n,color:_m.color,open:true,steps:[]});
+  closeModal(); toast('Jornada criada!'); sv(); render();
+}
+function doStep(){
+  const l=document.getElementById('m-sname').value.trim();
+  const mo=parseInt(document.getElementById('m-smonth').value);
+  const dl=document.getElementById('m-sdeadline').value;
+  if(!l) return;
+  const j=S.journeys.find(x=>x.id===_m.jid);
+  const maxId=j.steps.reduce((m,s)=>Math.max(m,s.id),0);
+  j.steps.push({id:maxId+1,label:l,month:mo,done:false,deadline:dl,subs:[]});
+  closeModal(); toast('Etapa adicionada!'); sv(); render();
+}
+function doSub(){
+  const l=document.getElementById('m-subname').value.trim(); if(!l) return;
+  const j=S.journeys.find(x=>x.id===_m.jid);
+  const s=j.steps.find(x=>x.id===_m.sid);
+  const maxId=s.subs.reduce((m,x)=>Math.max(m,x.id),0);
+  s.subs.push({id:maxId+1,label:l,done:false});
+  closeModal(); sv(); render();
+}
+function doEditStep(){
+  const l=document.getElementById('m-esname').value.trim();
+  const mo=parseInt(document.getElementById('m-esmonth').value);
+  const dl=document.getElementById('m-esdeadline').value;
+  const j=S.journeys.find(x=>x.id===_m.jid);
+  const s=j.steps.find(x=>x.id===_m.sid);
+  if(l) s.label=l; s.month=mo; s.deadline=dl;
+  closeModal(); sv(); render();
+}
+function doDelStep(){
+  if(!confirm('Excluir esta etapa?')) return;
+  const j=S.journeys.find(x=>x.id===_m.jid);
+  j.steps=j.steps.filter(x=>x.id!==_m.sid);
+  closeModal(); sv(); render();
+}
+
+/* ═══════════════════════════════════════════════
+   TOAST
+═══════════════════════════════════════════════ */
+let _tt;
+function toast(msg){
+  const el=document.getElementById('toast');
+  el.textContent=msg; el.classList.add('show');
+  clearTimeout(_tt); _tt=setTimeout(()=>el.classList.remove('show'),2400);
+}
+
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeModal(); });
+</script>
+</body>
+</html>
