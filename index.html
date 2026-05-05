@@ -232,6 +232,35 @@ body::before{content:'';position:fixed;inset:0;
 .sub-lbl.done{text-decoration:line-through;opacity:.5}
 .add-sub{display:flex;align-items:center;gap:4px;font-size:10px;color:var(--t3);cursor:pointer;padding:4px;border-radius:var(--r-xs);border:none;background:transparent;transition:all .15s;font-family:'Bricolage Grotesque',sans-serif;touch-action:manipulation}
 .add-sub:active{color:var(--accent)}
+/* edit step btn */
+.edit-step-btn{display:inline-flex;align-items:center;justify-content:center;width:22px;height:16px;border-radius:3px;border:1px solid var(--b1);background:transparent;color:var(--t3);cursor:pointer;font-size:9px;line-height:1;transition:all .15s;touch-action:manipulation;margin-top:4px;padding:0}
+.edit-step-btn:hover,.edit-step-btn:active{background:var(--s3);color:var(--accent);border-color:var(--b2)}
+body.locked .edit-step-btn{display:none!important}
+/* CUSTOM CALENDAR */
+.cal-overlay{position:fixed;inset:0;z-index:3000;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.65);backdrop-filter:blur(6px);padding:1rem}
+.cal-box{background:var(--s2);border:1px solid var(--b2);border-radius:16px;padding:1.25rem;width:100%;max-width:300px;box-shadow:0 24px 60px rgba(0,0,0,0.7)}
+.cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem}
+.cal-month-label{font-family:'Bricolage Grotesque',sans-serif;font-size:14px;font-weight:700;color:var(--t1);text-align:center;flex:1}
+.cal-nav{width:28px;height:28px;border-radius:var(--r-xs);border:1px solid var(--b2);background:var(--s3);color:var(--t2);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px;transition:all .15s;flex-shrink:0}
+.cal-nav:hover{background:var(--s4);color:var(--t1)}
+.cal-nav:disabled{opacity:.25;cursor:default}
+.cal-weekdays{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-bottom:4px}
+.cal-wd{font-size:9px;font-weight:700;color:var(--t3);text-align:center;padding:4px 0;letter-spacing:.04em}
+.cal-days{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.cal-day{height:32px;border-radius:var(--r-xs);border:none;background:transparent;color:var(--t2);font-family:'DM Mono',monospace;font-size:11px;cursor:pointer;transition:all .15s;display:flex;align-items:center;justify-content:center;width:100%}
+.cal-day:hover:not(:disabled):not(.other-month){background:var(--s3);color:var(--t1)}
+.cal-day.today{color:var(--accent);font-weight:700;border:1px solid rgba(91,143,249,0.3)}
+.cal-day.selected{background:var(--accent)!important;color:#fff!important;font-weight:700}
+.cal-day:disabled{color:var(--s3);cursor:not-allowed;background:transparent!important}
+.cal-day.other-month{color:var(--s4);cursor:default;pointer-events:none}
+.cal-footer{display:flex;gap:8px;margin-top:1rem}
+.cal-clear{padding:9px 14px;border:1px solid var(--b2);border-radius:var(--r-sm);background:transparent;color:var(--t3);font-family:'Bricolage Grotesque',sans-serif;font-size:13px;cursor:pointer;white-space:nowrap}
+.cal-clear:hover{color:var(--red);border-color:rgba(240,82,82,0.3)}
+.cal-confirm{flex:1;padding:9px;border:none;border-radius:var(--r-sm);background:var(--accent);color:#fff;font-family:'Bricolage Grotesque',sans-serif;font-size:13px;font-weight:700;cursor:pointer}
+.cal-confirm:hover{background:var(--accent-d)}
+.date-display{width:100%;background:var(--s3);border:1px solid var(--b2);border-radius:var(--r-sm);padding:12px 14px;font-family:'DM Mono',monospace;font-size:14px;color:var(--t1);cursor:pointer;transition:border-color .15s;display:flex;align-items:center;justify-content:space-between;gap:8px;user-select:none}
+.date-display:hover{border-color:var(--accent)}
+.date-display .dd-ph{color:var(--t3);font-size:12px;font-family:'Bricolage Grotesque',sans-serif}
 .add-step-col{display:flex;flex-direction:column;align-items:center;width:46px;flex-shrink:0;position:relative;z-index:1;padding-top:3px}
 .add-step-circ{width:30px;height:30px;border-radius:50%;border:1.5px dashed var(--s4);background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--t3);font-size:20px;line-height:1;transition:all .2s;touch-action:manipulation}
 .add-step-circ:active{border-color:var(--accent);color:var(--accent)}
@@ -390,12 +419,31 @@ body.modal-open{overflow:hidden}
 
 <div class="toast" id="toast"></div>
 
-<script>
+<script type="module">
 /* ═══════════════════════════════════════════════
-   CONSTANTS & DB KEYS
+   FIREBASE — Banco de dados na nuvem
+   INSTRUÇÕES: substitua os valores abaixo com os
+   dados do seu projeto Firebase.
 ═══════════════════════════════════════════════ */
-const DB_KEY   = 'j360_db_v1';      // main data
-const SESS_KEY = 'j360_session';     // session token
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
+import { getDatabase, ref, set, onValue } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js';
+
+// ══════════════════════════════════════════
+// ⚠️  COLE AQUI AS SUAS CONFIGURAÇÕES DO FIREBASE
+// ══════════════════════════════════════════
+const FIREBASE_CONFIG = {
+  apiKey:            "AIzaSyCzUAklvgReL8ghHF-gpUZ6IebyNfejHMQ",
+  authDomain:        "jornada360-e393d.firebaseapp.com",
+  databaseURL:       "https://jornada360-e393d-default-rtdb.firebaseio.com",
+  projectId:         "jornada360-e393d",
+  storageBucket:     "jornada360-e393d.firebasestorage.app",
+  messagingSenderId: "708636674091",
+  appId:             "1:708636674091:web:745cfde6bfe857adecc26e",
+  measurementId:     "G-92TLQ609TG"
+};
+// ══════════════════════════════════════════
+
+const SESS_KEY = 'j360_session';
 const CREDS    = { user:'jhonathan', pass:'MeGaDeTh3$' };
 
 const MS = ['Mai','Jun','Jul','Ago','Set','Out','Nov','Dez','Jan','Fev','Mar','Abr'];
@@ -404,50 +452,23 @@ const MY = ['2025','2025','2025','2025','2025','2025','2025','2025','2026','2026
 const PAL = ['#5b8ff9','#26d98a','#f6a324','#f05252','#a78bfa','#f472b6','#34d399','#fb923c','#60a5fa','#e879f9'];
 
 /* ═══════════════════════════════════════════════
-   SESSION
+   FIREBASE INIT
 ═══════════════════════════════════════════════ */
-function isLogged(){
-  try{
-    const s=JSON.parse(sessionStorage.getItem(SESS_KEY));
-    return s && s.user === CREDS.user && s.expires > Date.now();
-  }catch(e){return false}
-}
-function login(user,pass){
-  if(user===CREDS.user && pass===CREDS.pass){
-    sessionStorage.setItem(SESS_KEY, JSON.stringify({user, expires: Date.now()+8*60*60*1000}));
-    return true;
-  }
-  return false;
-}
-function logout(){
-  sessionStorage.removeItem(SESS_KEY);
-  applySession();
-  toast('Sessão encerrada');
-}
+let db = null;
+let dbRef = null;
+let firebaseOk = false;
 
-function applySession(){
-  const logged = isLogged();
-  // navbar
-  document.getElementById('navDot').className  = 'nav-status-dot '+(logged?'online':'offline');
-  document.getElementById('navLabel').textContent = logged ? 'Jhonathan' : 'Visitante';
-  const btn = document.getElementById('navBtn');
-  btn.textContent = logged ? 'Sair' : 'Entrar';
-  btn.className   = 'nav-btn '+(logged?'logout':'login');
-  // readonly bar
-  const bar = document.getElementById('readonlyBar');
-  bar.classList.toggle('hidden', logged);
-  document.body.classList.toggle('has-bar', !logged);
-  // lock body
-  document.body.classList.toggle('locked', !logged);
-}
-
-function navBtnClick(){
-  if(isLogged()) logout();
-  else openModal('login');
+try {
+  const app = initializeApp(FIREBASE_CONFIG);
+  db = getDatabase(app);
+  dbRef = ref(db, 'jornada360');
+  firebaseOk = true;
+} catch(e) {
+  console.warn('Firebase não configurado, usando localStorage.', e);
 }
 
 /* ═══════════════════════════════════════════════
-   DATABASE — localStorage permanente
+   DEFAULT DATA
 ═══════════════════════════════════════════════ */
 const DEFAULT_DATA = {
   nextJId: 6,
@@ -482,39 +503,134 @@ const DEFAULT_DATA = {
   ]
 };
 
-function dbLoad(){
+/* ═══════════════════════════════════════════════
+   SESSION
+═══════════════════════════════════════════════ */
+function isLogged(){
   try{
-    const raw = localStorage.getItem(DB_KEY);
-    if(!raw) return JSON.parse(JSON.stringify(DEFAULT_DATA));
-    const data = JSON.parse(raw);
-    // migration: ensure deadline field exists
-    data.journeys.forEach(j=>j.steps.forEach(s=>{if(s.deadline===undefined)s.deadline=''}));
-    return data;
-  }catch(e){ return JSON.parse(JSON.stringify(DEFAULT_DATA)) }
+    const s=JSON.parse(sessionStorage.getItem(SESS_KEY));
+    return s && s.user===CREDS.user && s.expires>Date.now();
+  }catch(e){return false}
 }
-
-function dbSave(data){
-  try{ localStorage.setItem(DB_KEY, JSON.stringify(data)); }
-  catch(e){ console.warn('DB save failed', e); }
+function doLoginAuth(user,pass){
+  if(user===CREDS.user && pass===CREDS.pass){
+    sessionStorage.setItem(SESS_KEY,JSON.stringify({user,expires:Date.now()+8*60*60*1000}));
+    return true;
+  }
+  return false;
 }
-
-// Guard: só salva se logado
-function sv(){
-  if(!isLogged()) return;
-  dbSave(S);
+function logout(){
+  sessionStorage.removeItem(SESS_KEY);
+  applySession();
+  toast('Sessão encerrada');
 }
+function navBtnClick(){
+  if(isLogged()) logout();
+  else openModal('login');
+}
+// expose globally
+window.navBtnClick = navBtnClick;
 
-let S = dbLoad();
-let _m = {type:null,jid:null,sid:null,color:0};
+function applySession(){
+  const logged=isLogged();
+  document.getElementById('navDot').className='nav-status-dot '+(logged?'online':'offline');
+  document.getElementById('navLabel').textContent=logged?'Jhonathan':'Visitante';
+  const btn=document.getElementById('navBtn');
+  btn.textContent=logged?'Sair':'Entrar';
+  btn.className='nav-btn '+(logged?'logout':'login');
+  const bar=document.getElementById('readonlyBar');
+  bar.classList.toggle('hidden',logged);
+  document.body.classList.toggle('has-bar',!logged);
+  document.body.classList.toggle('locked',!logged);
+}
 
 /* ═══════════════════════════════════════════════
-   BOOT
+   DATABASE — Firebase + localStorage fallback
+═══════════════════════════════════════════════ */
+let S = JSON.parse(JSON.stringify(DEFAULT_DATA));
+let _dbReady = false;
+let _m = {type:null,jid:null,sid:null,color:0};
+
+function migrate(data){
+  data.journeys.forEach(j=>j.steps.forEach(s=>{
+    if(s.deadline===undefined) s.deadline='';
+  }));
+  return data;
+}
+
+// Save: Firebase primeiro, localStorage como backup
+function sv(){
+  if(!isLogged()) return;
+  const clean = JSON.parse(JSON.stringify(S));
+  if(firebaseOk && dbRef){
+    set(dbRef, clean).catch(e=>{
+      console.warn('Firebase save error, fallback localStorage', e);
+      localStorage.setItem('j360_fallback', JSON.stringify(clean));
+    });
+  } else {
+    localStorage.setItem('j360_fallback', JSON.stringify(clean));
+  }
+}
+
+/* ═══════════════════════════════════════════════
+   BOOT — carrega dados do Firebase em tempo real
 ═══════════════════════════════════════════════ */
 document.addEventListener('DOMContentLoaded',()=>{
   buildRuler();
   applySession();
-  render();
+  showLoading(true);
+
+  if(firebaseOk && dbRef){
+    // onValue = listener em tempo real, atualiza sempre que mudar no Firebase
+    onValue(dbRef, (snapshot)=>{
+      const data = snapshot.val();
+      if(data){
+        S = migrate(data);
+      } else {
+        // Primeiro acesso: sobe o DEFAULT para o Firebase
+        if(isLogged()){
+          set(dbRef, JSON.parse(JSON.stringify(DEFAULT_DATA)));
+        }
+        S = JSON.parse(JSON.stringify(DEFAULT_DATA));
+      }
+      showLoading(false);
+      render();
+    }, (error)=>{
+      console.warn('Firebase read error:', error);
+      // fallback para localStorage se Firebase falhar
+      try{
+        const raw=localStorage.getItem('j360_fallback');
+        S = raw ? migrate(JSON.parse(raw)) : JSON.parse(JSON.stringify(DEFAULT_DATA));
+      }catch(e){ S=JSON.parse(JSON.stringify(DEFAULT_DATA)); }
+      showLoading(false);
+      render();
+    });
+  } else {
+    // Firebase não configurado: usa localStorage
+    try{
+      const raw=localStorage.getItem('j360_fallback');
+      S = raw ? migrate(JSON.parse(raw)) : JSON.parse(JSON.stringify(DEFAULT_DATA));
+    }catch(e){ S=JSON.parse(JSON.stringify(DEFAULT_DATA)); }
+    showLoading(false);
+    render();
+  }
 });
+
+function showLoading(on){
+  let el=document.getElementById('loadingScreen');
+  if(on && !el){
+    el=document.createElement('div');
+    el.id='loadingScreen';
+    el.style.cssText='position:fixed;inset:0;z-index:5000;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;font-family:Bricolage Grotesque,sans-serif;';
+    el.innerHTML=`
+      <div style="width:40px;height:40px;border-radius:50%;border:3px solid rgba(91,143,249,0.2);border-top-color:var(--accent);animation:spin .8s linear infinite"></div>
+      <div style="font-size:13px;color:var(--t3);letter-spacing:.06em;">Carregando dados...</div>
+      <style>@keyframes spin{to{transform:rotate(360deg)}}</style>`;
+    document.body.appendChild(el);
+  } else if(!on && el){
+    el.remove();
+  }
+}
 
 function buildRuler(){
   const r=document.getElementById('ruler'); r.innerHTML='';
@@ -700,7 +816,6 @@ function buildCard(j){
     </div>
   </div>`;
 
-  // edit name: long press (mobile) or dblclick
   const nameEl=card.querySelector('.j-name');
   let _lp;
   nameEl.addEventListener('touchstart',()=>{ _lp=setTimeout(()=>guardedAction(()=>editJName(j.id)),600); },{passive:true});
@@ -741,6 +856,14 @@ function buildCard(j){
       lbl.ondblclick=()=>guardedAction(()=>openModal('editstep',j.id,step.id));
       col2.appendChild(lbl);
 
+      // edit button
+      const editBtn=document.createElement('button');
+      editBtn.className='edit-step-btn';
+      editBtn.title='Editar etapa';
+      editBtn.innerHTML='✎';
+      editBtn.onclick=e=>{ e.stopPropagation(); guardedAction(()=>openModal('editstep',j.id,step.id)); };
+      col2.appendChild(editBtn);
+
       const dlLabel=deadlineLabel(step);
       const badge=document.createElement('div');
       badge.className=`sdeadline ${step.done?'done':st==='none'?'ok':st}`;
@@ -771,7 +894,7 @@ function buildCard(j){
 }
 
 /* ═══════════════════════════════════════════════
-   GUARD — só age se logado
+   GUARD
 ═══════════════════════════════════════════════ */
 function guardedAction(fn){
   if(!isLogged()){ toast('Faça login para editar'); return; }
@@ -843,8 +966,13 @@ function openModal(type,jid,sid){
       <div class="m-title">Nova etapa</div>
       <div class="m-field"><label>Nome</label><input id="m-sname" placeholder="Ex: Assinar contrato"/></div>
       <div class="m-field"><label>Mês na linha do tempo</label><select id="m-smonth">${MF.map((m,i)=>`<option value="${i}">${m}</option>`).join('')}</select></div>
-      <div class="m-field"><label>Prazo (data limite)</label><input type="date" id="m-sdeadline"/>
-        <div class="m-hint">Opcional — deixe em branco sem prazo</div>
+      <div class="m-field"><label>Prazo (data limite)</label>
+        <div class="date-display" id="m-sdeadline-display" onclick="openCal('m-sdeadline')">
+          <span class="dd-ph" id="m-sdeadline-lbl">Sem prazo</span>
+          <span style="font-size:14px">📅</span>
+        </div>
+        <input type="hidden" id="m-sdeadline" value=""/>
+        <div class="m-hint">Opcional — toque para escolher, deixe sem prazo se preferir</div>
       </div>
       <div class="m-actions"><button class="m-cancel" onclick="closeModal()">Cancelar</button><button class="m-primary" onclick="doStep()">Adicionar</button></div>
     </div>`;
@@ -862,8 +990,13 @@ function openModal(type,jid,sid){
       <div class="m-title">Editar etapa</div>
       <div class="m-field"><label>Nome</label><input id="m-esname" value="${s.label}"/></div>
       <div class="m-field"><label>Mês na linha do tempo</label><select id="m-esmonth">${MF.map((m,i)=>`<option value="${i}"${i===s.month?' selected':''}>${m}</option>`).join('')}</select></div>
-      <div class="m-field"><label>Prazo (data limite)</label><input type="date" id="m-esdeadline" value="${s.deadline||''}"/>
-        <div class="m-hint">Deixe em branco para remover</div>
+      <div class="m-field"><label>Prazo (data limite)</label>
+        <div class="date-display" id="m-esdeadline-display" onclick="openCal('m-esdeadline')">
+          <span class="dd-ph" id="m-esdeadline-lbl">${s.deadline ? fmtDate(s.deadline) : 'Sem prazo'}</span>
+          <span style="font-size:14px">📅</span>
+        </div>
+        <input type="hidden" id="m-esdeadline" value="${s.deadline||''}"/>
+        <div class="m-hint">Toque para escolher ou remover o prazo</div>
       </div>
       <div class="m-actions"><button class="m-del" onclick="doDelStep()">Excluir</button><button class="m-cancel" onclick="closeModal()">Cancelar</button><button class="m-primary" onclick="doEditStep()">Salvar</button></div>
     </div>`;
@@ -874,18 +1007,15 @@ function openModal(type,jid,sid){
   ov.onclick=e=>{ if(e.target===ov) closeModal(); };
   document.body.appendChild(ov);
   document.body.classList.add('modal-open');
-
   setTimeout(()=>{
     const inp=ov.querySelector('input[type="text"],input:not([type]),input[type="password"]');
     if(inp) inp.focus();
   },80);
-
-  // Enter key on login fields
   if(type==='login'){
     setTimeout(()=>{
       const u=document.getElementById('m-user');
       const p=document.getElementById('m-pass');
-      if(u) u.onkeydown=e=>{ if(e.key==='Enter'){ document.getElementById('m-pass').focus(); } };
+      if(u) u.onkeydown=e=>{ if(e.key==='Enter') document.getElementById('m-pass').focus(); };
       if(p) p.onkeydown=e=>{ if(e.key==='Enter') doLogin(); };
     },100);
   }
@@ -900,15 +1030,11 @@ function selC(i){
   document.querySelectorAll('.cswatch').forEach((el,idx)=>el.classList.toggle('sel',idx===i));
 }
 
-// ── LOGIN ──
 function doLogin(){
   const u=document.getElementById('m-user').value.trim();
   const p=document.getElementById('m-pass').value;
-  if(login(u,p)){
-    closeModal();
-    applySession();
-    toast('✓ Bem-vindo, Jhonathan!');
-    render();
+  if(doLoginAuth(u,p)){
+    closeModal(); applySession(); toast('✓ Bem-vindo, Jhonathan!'); render();
   } else {
     document.getElementById('m-err').classList.add('show');
     document.getElementById('m-pass').value='';
@@ -916,7 +1042,6 @@ function doLogin(){
   }
 }
 
-// ── CRUD ──
 function doJ(){
   const n=document.getElementById('m-jname').value.trim(); if(!n) return;
   S.journeys.push({id:S.nextJId++,name:n,color:_m.color,open:true,steps:[]});
@@ -957,7 +1082,101 @@ function doDelStep(){
 }
 
 /* ═══════════════════════════════════════════════
-   TOAST
+   CUSTOM CALENDAR ENGINE
+═══════════════════════════════════════════════ */
+let _cal={fieldId:null,selected:null,viewYear:null,viewMonth:null};
+const CAL_WD=['D','S','T','Q','Q','S','S'];
+const CAL_MONTHS_PT=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+
+function fmtDate(iso){
+  if(!iso) return 'Sem prazo';
+  const d=new Date(iso+'T00:00:00');
+  return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric'});
+}
+function isoToday(){
+  const d=new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+
+function openCal(fieldId){
+  const hidden=document.getElementById(fieldId);
+  const val=hidden?hidden.value:'';
+  const today=new Date();
+  let viewYear=today.getFullYear(), viewMonth=today.getMonth();
+  if(val){ const d=new Date(val+'T00:00:00'); viewYear=d.getFullYear(); viewMonth=d.getMonth(); }
+  _cal={fieldId,selected:val||null,viewYear,viewMonth};
+  renderCal();
+}
+
+function renderCal(){
+  const existing=document.getElementById('calOverlay');
+  if(existing) existing.remove();
+  const today=new Date(); today.setHours(0,0,0,0);
+  const todayIso=isoToday();
+  const {selected,viewYear,viewMonth}=_cal;
+  const firstDay=new Date(viewYear,viewMonth,1).getDay();
+  const daysInMonth=new Date(viewYear,viewMonth+1,0).getDate();
+  const daysInPrev=new Date(viewYear,viewMonth,0).getDate();
+  let daysHTML='';
+  for(let i=firstDay-1;i>=0;i--) daysHTML+=`<div class="cal-day other-month">${daysInPrev-i}</div>`;
+  for(let d=1;d<=daysInMonth;d++){
+    const iso=`${viewYear}-${String(viewMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const dt=new Date(iso+'T00:00:00');
+    const isPast=dt<today;
+    const isTod=iso===todayIso;
+    const isSel=iso===selected;
+    let cls='cal-day'+(isTod?' today':'')+(isSel?' selected':'');
+    daysHTML+=`<button class="${cls}" ${isPast?'disabled':''} onclick="calPickDay('${iso}')">${d}</button>`;
+  }
+  const total=firstDay+daysInMonth;
+  const remaining=(7-total%7)%7;
+  for(let d=1;d<=remaining;d++) daysHTML+=`<div class="cal-day other-month">${d}</div>`;
+  const canPrev=(viewYear>today.getFullYear())||(viewYear===today.getFullYear()&&viewMonth>today.getMonth());
+  const ov=document.createElement('div');
+  ov.className='cal-overlay'; ov.id='calOverlay';
+  ov.onclick=e=>{ if(e.target===ov) closeCal(); };
+  ov.innerHTML=`<div class="cal-box" onclick="event.stopPropagation()">
+    <div class="cal-head">
+      <button class="cal-nav" ${canPrev?'':'disabled'} onclick="calNav(-1)">‹</button>
+      <div class="cal-month-label">${CAL_MONTHS_PT[viewMonth]} ${viewYear}</div>
+      <button class="cal-nav" onclick="calNav(1)">›</button>
+    </div>
+    <div class="cal-weekdays">${CAL_WD.map(w=>`<div class="cal-wd">${w}</div>`).join('')}</div>
+    <div class="cal-days">${daysHTML}</div>
+    <div class="cal-footer">
+      <button class="cal-clear" onclick="calClear()">Sem prazo</button>
+      <button class="cal-confirm" onclick="calConfirm()">Confirmar</button>
+    </div>
+  </div>`;
+  document.body.appendChild(ov);
+}
+
+function calNav(dir){
+  let {viewYear,viewMonth}=_cal;
+  viewMonth+=dir;
+  if(viewMonth<0){viewMonth=11;viewYear--;}
+  if(viewMonth>11){viewMonth=0;viewYear++;}
+  const today=new Date();
+  if(viewYear<today.getFullYear()||(viewYear===today.getFullYear()&&viewMonth<today.getMonth())) return;
+  _cal.viewYear=viewYear; _cal.viewMonth=viewMonth;
+  renderCal();
+}
+function calPickDay(iso){ _cal.selected=iso; renderCal(); }
+function calClear(){ _cal.selected=null; closeCal(); updateDateField(null); }
+function calConfirm(){ closeCal(); updateDateField(_cal.selected); }
+function closeCal(){ const el=document.getElementById('calOverlay'); if(el) el.remove(); }
+function updateDateField(iso){
+  const fieldId=_cal.fieldId;
+  const hidden=document.getElementById(fieldId);
+  const lbl=document.getElementById(fieldId+'-lbl');
+  const display=document.getElementById(fieldId+'-display');
+  if(hidden) hidden.value=iso||'';
+  if(lbl) lbl.textContent=iso?fmtDate(iso):'Sem prazo';
+  if(display) display.style.borderColor=iso?'var(--accent)':'';
+}
+
+/* ═══════════════════════════════════════════════
+   TOAST + KEYBOARD
 ═══════════════════════════════════════════════ */
 let _tt;
 function toast(msg){
@@ -965,8 +1184,20 @@ function toast(msg){
   el.textContent=msg; el.classList.add('show');
   clearTimeout(_tt); _tt=setTimeout(()=>el.classList.remove('show'),2400);
 }
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){
+    const cal=document.getElementById('calOverlay');
+    if(cal){ cal.remove(); return; }
+    closeModal();
+  }
+});
 
-document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeModal(); });
-</script>
+// Expose functions needed by inline HTML onclick handlers
+Object.assign(window,{
+  toggleJ,openModal,guardedAction,closeModal,selC,
+  doLogin,doJ,doStep,doSub,doEditStep,doDelStep,
+  openCal,calNav,calPickDay,calClear,calConfirm,
+});
+
 </body>
 </html>
